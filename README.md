@@ -48,7 +48,7 @@ python ~/.ai-index/aidx.py projects                   # all projects by last act
 
 The hook makes the reminder and matching notes certain to reach the agent. Whether the agent then runs a search is still its decision.
 
-To undo this, run `python ~/.ai-index/aidx.py uninstall`. It removes the instructions and the hook and keeps your index and notes; delete the `~/.ai-index` folder to remove those too.
+To undo this, run `python ~/.ai-index/aidx.py uninstall`. It removes the instructions and the hook, then asks whether to delete the `~/.ai-index` folder with your index and notes. Run without a terminal (by an agent, say) it keeps the folder unless you pass `--purge`.
 
 ## Configure
 

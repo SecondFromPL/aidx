@@ -7,7 +7,7 @@
   python aidx.py index [--files|--full]  force indexing (--files: rescan folders, --full: rebuild)
   python aidx.py hook                    UserPromptSubmit hook: reminder + matching saved notes
   python aidx.py install                 wire it into Claude Code and Codex, then index everything
-  python aidx.py uninstall               undo install (keeps the index and your notes)
+  python aidx.py uninstall [--purge]     undo install; asks whether to delete this folder too (--purge: yes)
   python aidx.py selftest
 """
 import glob, json, os, re, sqlite3, sys, time, unicodedata
@@ -343,8 +343,8 @@ One local index covers every past Claude Code and Codex session, the folders on 
     print(f"Indexed sessions: {s}, folders: {d}. Start a new agent session to pick up the changes.")
 
 
-def uninstall():
-    """Remove what install added. The index, notes and config stay in this folder; delete it to remove them."""
+def uninstall(purge=False):
+    """Remove what install added, then ask whether to delete this folder (index, notes, config, the script)."""
     for tool, md, hooks in TARGETS:
         md, hooks = os.path.join(HOME, md), os.path.join(HOME, hooks)
         if os.path.exists(md):
@@ -370,7 +370,16 @@ def uninstall():
             with open(hooks, "w", encoding="utf-8") as f:
                 json.dump(cfg, f, indent=2, ensure_ascii=False)
             print(f"{tool}: hook removed from {hooks}")
-    print(f"Done. Your index and notes are still in {BASE}; delete that folder to remove them.")
+    if not purge and sys.stdin.isatty():
+        purge = input(f"Also delete {BASE} with the index and your saved notes? This cannot be undone. [y/N] ") \
+            .strip().lower() in ("y", "yes", "t", "tak")
+    if purge:
+        import shutil
+        os.chdir(HOME)  # Windows cannot delete the current directory
+        shutil.rmtree(BASE)
+        print(f"Deleted {BASE}.")
+    else:
+        print(f"Your index and notes are still in {BASE}. Run uninstall --purge, or delete that folder, to remove them.")
 
 
 def selftest():
@@ -408,6 +417,11 @@ def selftest():
         md = open(t + "/.claude/CLAUDE.md", encoding="utf-8").read()
         assert MARK not in md and "keep me" in md, md
         assert json.load(open(t + "/.claude/settings.json")) == {"model": "x"}, "settings restored"
+        assert os.path.exists(t + "/notes.jsonl"), "no terminal, no --purge: data must stay"
+        os.makedirs(t + "/gone")
+        env["AIDX_HOME"] = t + "/gone"
+        run("note", "x"); run("uninstall", "--purge")
+        assert not os.path.exists(t + "/gone"), "purge"
     print("selftest OK")
 
 
@@ -421,7 +435,7 @@ def main():
     if a[0] == "install":
         return install()
     if a[0] == "uninstall":
-        return uninstall()
+        return uninstall("--purge" in a)
     opt = lambda name: a[a.index(name) + 1] if name in a else None
     con = db()
     if a[0] == "index":
