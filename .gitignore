@@ -1,0 +1,4 @@
+index.db*
+notes.jsonl
+config.json
+__pycache__/
