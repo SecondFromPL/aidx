@@ -15,7 +15,7 @@ Single Python file, no dependencies. SQLite full-text search. Everything stays o
 Needs Python 3.9+ (3.14+ to read Codex's `.zst` archives).
 
 ```sh
-git clone https://github.com/OWNER/aidx ~/.ai-index
+git clone https://github.com/SecondFromPL/aidx ~/.ai-index
 python ~/.ai-index/aidx.py index --files
 ```
 
