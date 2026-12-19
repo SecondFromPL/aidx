@@ -23,7 +23,9 @@ python ~/.ai-index/aidx.py install
 
 Or let your agent do it. Tell it:
 
-> Install aidx by following https://raw.githubusercontent.com/SecondFromPL/aidx/main/INSTALL.md
+```text
+Install aidx by following https://raw.githubusercontent.com/SecondFromPL/aidx/main/INSTALL.md
+```
 
 ## Use
 
