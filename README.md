@@ -46,7 +46,7 @@ python ~/.ai-index/aidx.py projects                   # all projects by last act
 
 The hook makes the reminder and matching notes certain to reach the agent. Whether the agent then runs a search is still its decision.
 
-To remove aidx, delete the "Shared work index (aidx)" section from the two instruction files and the `aidx.py hook` entry from the two settings files.
+To undo this, run `python ~/.ai-index/aidx.py uninstall`. It removes the instructions and the hook and keeps your index and notes; delete the `~/.ai-index` folder to remove those too.
 
 ## Configure
 
